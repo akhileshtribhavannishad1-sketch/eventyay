@@ -216,14 +216,20 @@ class SpeakerList(EventPermissionRequired, Sortable, Filterable, PaginationMixin
 
             question = self.request.GET.get('question')
             try:
-    question = int(question) if question is not None else None
-except (TypeError, ValueError):
-    question = None
+                question = int(question) if question is not None else None
+            except (TypeError, ValueError):
+                question = None
+
             unanswered = self.request.GET.get('unanswered')
             answer = self.request.GET.get('answer')
             option = self.request.GET.get('answer__options')
-            if question and (answer or option):
-                if option:
+            try:
+                option = int(option) if option is not None else None
+            except (TypeError, ValueError):
+                option = None
+
+            if question and (answer or option is not None):
+                if option is not None:
                     answers = Answer.objects.filter(
                         person_id=OuterRef('user_id'),
                         question_id=question,
@@ -528,8 +534,6 @@ class SpeakerCreate(SpeakerSocialLinksMixin, EventPermissionRequired, ActionFrom
                 session_pks = []
                 link_requested = False
 
-
-
             if add_session and (not self.session_form.is_valid() or not self.session_questions_form.is_valid()):
                 messages.error(self.request, phrases.base.error_saving_changes)
                 return self.form_invalid(form)
@@ -605,8 +609,6 @@ class SpeakerCreate(SpeakerSocialLinksMixin, EventPermissionRequired, ActionFrom
             kwargs['data'] = self.request.POST
             kwargs['files'] = self.request.FILES
         return SpeakerProfileForm(**kwargs)
-
-
 
     def _send_new_speaker_invite(self, user, form, session, is_preexisting):
         if form.cleaned_data.get('no_email') or not user.email:
