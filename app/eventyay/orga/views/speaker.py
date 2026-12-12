@@ -228,7 +228,7 @@ class SpeakerList(EventPermissionRequired, Sortable, Filterable, PaginationMixin
             except (TypeError, ValueError):
                 option = None
 
-            if question and (answer or option is not None):
+            if question is not None and (answer or option is not None ) :
                 if option is not None:
                     answers = Answer.objects.filter(
                         person_id=OuterRef('user_id'),
