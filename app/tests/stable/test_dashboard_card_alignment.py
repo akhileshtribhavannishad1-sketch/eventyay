@@ -19,6 +19,13 @@ def load_dashboard_css() -> str:
     return Path(css_path).read_text(encoding='utf-8')
 
 
+def load_dropdown_css() -> str:
+    """Return the contents of the shared dropdown stylesheet."""
+    css_path = finders.find('common/css/_dropdown.css')
+    assert css_path is not None
+    return Path(css_path).read_text(encoding='utf-8')
+
+
 def declarations_for(css: str, *selectors: str) -> str:
     """Return joined declarations for every top-level rule naming all given selectors."""
     stripped = re.sub(r'/\*.*?\*/', '', css, flags=re.DOTALL)
@@ -29,6 +36,19 @@ def declarations_for(css: str, *selectors: str) -> str:
         if wanted.issubset(names):
             blocks.append(rule.group(2))
     return '\n'.join(blocks)
+
+
+def test_language_tooltip_stays_inside_dropdown():
+    css = load_dropdown_css()
+
+    bar_rules = declarations_for(css, '#locale-dropdown .language-enforce-bar')
+    tooltip_rules = declarations_for(css, '#locale-dropdown .language-enforce-tooltip')
+
+    assert 'position: relative' in bar_rules
+    assert 'position: absolute' in tooltip_rules
+    assert 'left: 12px' in tooltip_rules
+    assert 'right: auto' in tooltip_rules
+    assert re.search(r'width:\s*min\(260px,\s*calc\(100%\s*-\s*24px\)\)', tooltip_rules)
 
 
 def extract_subgrid_block(css: str) -> tuple[int, str]:
